@@ -1,7 +1,7 @@
 # VOOM Meta Instagram Reels Integration — Design v0.1
 
 ## Status
-Design-only baseline. No Meta API calls, OAuth flow, token storage, publishing, deployment, or permission request has been performed.
+Design-only baseline. Account type confirmed by owner as Personal. Instagram publishing integration is BLOCKED until the owner voluntarily converts the account to a Professional account (Business or Creator) and confirms the change. No Meta API calls, OAuth flow, token storage, account setting changes, publishing, deployment, or permission request has been performed.
 
 ## Scope
 Integrate the existing VOOM Affiliate MCP with Instagram Reels publishing through the official Meta Instagram Platform. The first release is for one owner-controlled Instagram professional account. Consumer Instagram password login, browser automation, scraping, unofficial/private APIs, and direct publishing from the legacy Flask `/generate` route are out of scope.
@@ -36,7 +36,12 @@ Preferred candidate: Instagram API with Instagram Login, because it does not req
 
 Fallback: Instagram API with Facebook Login only if the account setup or required product features demand a linked Facebook Page. This changes host, token type, and permission set; do not mix the two login products in one implementation.
 
-Only Instagram Business or Creator (professional) accounts are in scope for API publishing. Personal accounts are not accepted for this workflow.
+### Account eligibility — confirmed blocker
+The owner confirmed that the intended account is Personal. The official Instagram API with Instagram Login is designed around Instagram professional accounts and its publishing permission is `instagram_business_content_publishing`; it is not an operational publishing API for Personal accounts. Therefore the current Personal account cannot be connected to this Reels publishing workflow through the supported Instagram API. A read-only OAuth preflight against this Personal account is also not an available substitute through this professional-account API product.
+
+Meta Content Library can include a limited subset of public Personal accounts for approved research use cases, but it is a separate research product with eligibility and access controls; it is not an account-management or Reels-publishing integration and must not be treated as a workaround.
+
+Required owner action before Meta account integration can proceed: manually change the Instagram account type to Professional and select Business or Creator, if the owner chooses. This change is not performed by VOOM and is not authorized by this request. Do not request credentials or tokens. After the owner confirms the conversion, re-check current Meta documentation and the account's actual eligibility before OAuth.
 
 ## Reel publishing workflow
 1. `preflight_account` — read-only: verify connected professional account, granted scopes, app mode, account eligibility, publishing capability and current API version.
@@ -81,7 +86,7 @@ All tools return structured results with `status`, `correlation_id`, `account_re
 1. Unit tests for URL/media validation, caption validation, state machine, approval binding, tenant isolation, idempotency and token redaction.
 2. Mock tests for OAuth errors, revoked/expired tokens, missing scopes, ineligible personal account, upload failure, container processing states, rate limiting, timeout-after-publish and duplicate requests.
 3. MCP Inspector/client tests for stdio and Streamable HTTP.
-4. Live read-only preflight against an owner-controlled test/professional account only after the user configures Meta app credentials and explicitly approves the OAuth connection.
+4. Live read-only preflight against an owner-controlled Professional (Business or Creator) account only after the owner confirms the account conversion, configures Meta app credentials and explicitly approves the OAuth connection. Do not attempt against the current Personal account.
 5. Publish test only after separate explicit approval of the exact Reel, caption, target account and visibility setting.
 6. Windows host registration and operational recovery test before any production claim.
 
@@ -94,7 +99,8 @@ All tools return structured results with `status`, `correlation_id`, `account_re
 - CI, MCP client E2E, Windows host test and approved live acceptance test pass.
 - No deployment or production-ready claim until evidence is attached.
 
-## Open decisions
-1. Is the connected Instagram account a Business or Creator account? Confirm that it is Professional, not Personal.
-2. Which login path should be used? Recommended default is Instagram Login unless Facebook Page linkage or a required feature makes Facebook Login necessary.
-3. Is the first operating mode draft-only (prepare and review), or should publishing be enabled later after separate per-Reel approval? Default is draft-only.
+## Current decision and remaining gates
+- Account type: Personal (owner-confirmed). Status: blocked for official Instagram API account connection and Reels publishing.
+- Login path after eligibility: Instagram Login is the preferred candidate; verify current Meta requirements and exact permissions again before implementation.
+- Operating mode: read-only and draft-only. Publishing remains disabled and requires separate explicit approval for each exact Reel.
+- Owner decision required: whether to convert the account to Professional (Business or Creator). VOOM must not change this setting.
