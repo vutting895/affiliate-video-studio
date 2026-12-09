@@ -86,3 +86,4 @@ python -m unittest discover -s tests -v
 ```
 
 The tests are local, deterministic, and do not require provider credentials or network access.
+The CI workflow runs deterministic package tests on Linux and Windows runners. This is automated runner coverage only; it does not register the server on the owner's Windows desktop or verify a specific MCP host application.
