@@ -23,6 +23,19 @@ class MCPBootstrapTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Remote MCP is disabled"):
                 build_server()
 
+    def test_remote_server_builds_with_oidc_configuration(self):
+        env = {
+            "VOOM_MCP_TRANSPORT": "streamable-http",
+            "VOOM_MCP_AUTH_ISSUER_URL": "https://identity.example.test/",
+            "VOOM_MCP_AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
+            "VOOM_MCP_AUTH_AUDIENCE": "voom-affiliate-mcp",
+            "VOOM_MCP_RESOURCE_URL": "https://affiliate-mcp.example.test/mcp",
+            "VOOM_MCP_REQUIRED_SCOPE": "affiliate:tools",
+        }
+        with patch.dict(os.environ, env, clear=False):
+            server = build_server()
+        self.assertIsNotNone(server)
+
 
 if __name__ == "__main__":
     unittest.main()
