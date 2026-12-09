@@ -1,3 +1,4 @@
+import asyncio
 import os
 import unittest
 from unittest.mock import patch
@@ -10,6 +11,18 @@ class MCPBootstrapTests(unittest.TestCase):
         with patch.dict(os.environ, {"VOOM_MCP_TRANSPORT": "stdio"}, clear=False):
             server = build_server()
         self.assertIsNotNone(server)
+
+
+    def test_instagram_tools_are_registered_in_mcp_catalog(self):
+        with patch.dict(os.environ, {"VOOM_MCP_TRANSPORT": "stdio"}, clear=False):
+            server = build_server()
+        tools = asyncio.run(server.list_tools())
+        tool_names = {tool.name for tool in tools}
+        self.assertTrue({
+            "instagram_account_preflight",
+            "instagram_reel_prepare",
+            "instagram_reel_publish_readiness",
+        }.issubset(tool_names))
 
     def test_remote_server_fails_closed_without_identity_provider_config(self):
         env = {
