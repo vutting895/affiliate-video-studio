@@ -16,9 +16,9 @@ from mcp.server.auth.settings import AuthSettings
 
 from .security import paid_generation_readiness, validate_product_url
 from .instagram_policy import (
-    instagram_account_preflight,
-    instagram_reel_prepare,
-    instagram_reel_publish_readiness,
+    instagram_account_preflight as evaluate_instagram_account,
+    instagram_reel_prepare as prepare_instagram_reel_draft,
+    instagram_reel_publish_readiness as check_instagram_publish_readiness,
 )
 
 
@@ -156,17 +156,17 @@ def build_server() -> FastMCP:
     @server.tool()
     def instagram_account_preflight(account_type: str) -> dict:
         """Evaluate a user-confirmed Instagram account type offline; no OAuth or Meta request."""
-        return instagram_account_preflight(account_type)
+        return evaluate_instagram_account(account_type)
 
     @server.tool()
     def instagram_reel_prepare(title: str, caption: str = "") -> dict:
         """Prepare a local-only Instagram Reel draft; does not upload or publish."""
-        return instagram_reel_prepare(title, caption)
+        return prepare_instagram_reel_draft(title, caption)
 
     @server.tool()
     def instagram_reel_publish_readiness() -> dict:
         """Return the hard-disabled publishing state; never performs a write."""
-        return instagram_reel_publish_readiness()
+        return check_instagram_publish_readiness()
 
     return server
 
