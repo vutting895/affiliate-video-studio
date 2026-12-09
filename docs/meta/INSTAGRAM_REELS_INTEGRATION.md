@@ -1,15 +1,16 @@
 # VOOM Meta Instagram Reels Integration — Design v0.1
 
 ## Status
-Design-only baseline. Account type confirmed by owner as Personal. Instagram publishing integration is BLOCKED until the owner voluntarily converts the account to a Professional account (Business or Creator) and confirms the change. No Meta API calls, OAuth flow, token storage, account setting changes, publishing, deployment, or permission request has been performed.
+Engineering implementation is offline-only and draft-only. The owner selected Creator as the target account type, but the last confirmed live account type remains Personal until the owner manually converts it and confirms the change. Live Instagram account eligibility is unverified. No Meta API calls, OAuth flow, token storage, account setting changes, upload, publishing, deployment, or permission request has been performed.
 
 ## Scope
 Integrate the existing VOOM Affiliate MCP with Instagram Reels publishing through the official Meta Instagram Platform. The first release is for one owner-controlled Instagram professional account. Consumer Instagram password login, browser automation, scraping, unofficial/private APIs, and direct publishing from the legacy Flask `/generate` route are out of scope.
 
 ## Current repository baseline
 - Repository: `vutting895/affiliate-video-studio`
-- Base branch: `main`
+- Repository main SHA audited for this batch: `47b9187c6e76dd3d691eee5a06a5e06e136cfd5c`
 - Existing MCP branch: `feat/voom-affiliate-mcp-remote-local`
+- VOOM umbrella repository main SHA checked: `ec48f85d6c81ff02412447fc32c3c919022cdd9c` (current tree contains only a minimal README; no detailed work item was available there).
 - Base commit for this design branch: `8f42265c7c37144f491d1705a608fa84836832ce`
 - Existing MCP PR #1 remains Draft and must not be merged as part of this design task.
 - Existing Flask generator calls Gemini and Fal.ai, and writes Supabase history when configured. It must remain isolated from Meta publishing until cost, concurrency, storage, and approval controls are addressed.
@@ -106,3 +107,27 @@ All tools return structured results with `status`, `correlation_id`, `account_re
 - Owner decision: Creator selected as the intended Professional account type. This is a target-state decision only; the account is still Personal until the owner manually changes it in Instagram and confirms completion. VOOM must not change this setting.
 - Until owner confirmation of the manual conversion: no OAuth, no Meta account connection, no token handling, and no live API calls. Continue offline/read-only design, validation and mock tests only.
 - After owner confirmation: perform a read-only eligibility/permissions preflight first. No container creation, upload, publishing, scheduling, or other Meta write operation is permitted under this authorization.
+
+
+## Implemented offline scope — 2026-12-09
+The following code is present on `feat/meta-instagram-reels-integration`:
+- `voom_affiliate_mcp/instagram_policy.py`: offline account-type policy, local-only Reel draft, and hard-denied publish-readiness response.
+- `voom_affiliate_mcp/server.py`: exposes `instagram_account_preflight`, `instagram_reel_prepare`, and `instagram_reel_publish_readiness` as MCP tools. Server status advertises draft-only capability and explicitly disabled Instagram OAuth/upload/publishing.
+- `tests/test_instagram_policy.py`: deterministic tests for Personal block, Creator target-state semantics, unknown type, local draft, and hard-disabled publishing.
+- `tests/test_server_bootstrap.py`: verifies the three Instagram tools are present in MCP tool discovery.
+- `README_MCP.md`: documents current offline-only behavior and limitations.
+- `.github/workflows/mcp-tests.yml`: runs on the integration branch and pull requests targeting the MCP integration base branch.
+
+Important semantics:
+- The account-type argument is user-declared input, not a live Meta account check.
+- `api_eligible_type` describes only whether the declared type is a professional account type. `account_verified` and `api_connection_allowed` remain false until a future, separately approved read-only Meta integration verifies the actual account.
+- Draft preparation stores nothing and makes no external request; it only returns normalized title/caption text.
+- Publish readiness always returns false. No upload, container creation, scheduling, or publishing tools are registered.
+
+## Verification evidence and remaining acceptance gates
+- GitHub Actions workflow run previously completed successfully on commit `33fcb87d2517968f5e68a597e2a0cba75332c350`; later changes require a fresh run on the latest branch head.
+- CI currently compiles the package and runs deterministic unit tests. This is not a live MCP client E2E test and does not prove Windows host registration or Remote Streamable HTTP operation.
+- Local Windows stdio registration remains unverified; no Windows host or user machine was accessed in this task.
+- Remote MCP remains fail-closed unless an OIDC issuer, JWKS URL, audience, and resource URL are configured. No credentials were requested or configured.
+- Live Meta preflight remains blocked until the owner manually changes the account to Creator and confirms it, then separately authorizes a read-only OAuth test.
+- No PR merge, deployment, Meta write, upload, or publication is authorized by this work.
