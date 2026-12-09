@@ -27,6 +27,8 @@ def instagram_account_preflight(account_type: str, *, oauth_configured: bool = F
         "success": True,
         "account_type": normalized,
         "api_eligible_type": normalized in ALLOWED_PROFESSIONAL_TYPES,
+        "account_verified": False,
+        "api_connection_allowed": False,
         "oauth_configured": bool(oauth_configured),
         "oauth_started": False,
         "external_calls_made": False,
