@@ -103,4 +103,6 @@ All tools return structured results with `status`, `correlation_id`, `account_re
 - Account type: Personal (owner-confirmed). Status: blocked for official Instagram API account connection and Reels publishing.
 - Login path after eligibility: Instagram Login is the preferred candidate; verify current Meta requirements and exact permissions again before implementation.
 - Operating mode: read-only and draft-only. Publishing remains disabled and requires separate explicit approval for each exact Reel.
-- Owner decision required: whether to convert the account to Professional (Business or Creator). VOOM must not change this setting.
+- Owner decision: Creator selected as the intended Professional account type. This is a target-state decision only; the account is still Personal until the owner manually changes it in Instagram and confirms completion. VOOM must not change this setting.
+- Until owner confirmation of the manual conversion: no OAuth, no Meta account connection, no token handling, and no live API calls. Continue offline/read-only design, validation and mock tests only.
+- After owner confirmation: perform a read-only eligibility/permissions preflight first. No container creation, upload, publishing, scheduling, or other Meta write operation is permitted under this authorization.
