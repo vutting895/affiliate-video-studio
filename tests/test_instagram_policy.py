@@ -21,11 +21,14 @@ class InstagramReadOnlyPolicyTests(unittest.TestCase):
         self.assertEqual(result["status"], "professional_type_selected")
         self.assertFalse(result["oauth_started"])
         self.assertFalse(result["publishing_enabled"])
+        self.assertFalse(result["account_verified"])
+        self.assertFalse(result["api_connection_allowed"])
 
     def test_unknown_type_requires_owner_confirmation(self):
         result = instagram_account_preflight("unknown")
         self.assertEqual(result["status"], "needs_owner_confirmation")
         self.assertFalse(result["api_eligible_type"])
+        self.assertFalse(result["api_connection_allowed"])
 
     def test_reel_prepare_is_local_draft_only(self):
         result = instagram_reel_prepare("  My Reel  ", "  Caption   text ")
