@@ -8,13 +8,11 @@ from __future__ import annotations
 
 import os
 import re
-import sys
 from typing import Optional
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
-from pydantic import AnyHttpUrl
 
 from .security import paid_generation_readiness, validate_product_url
 
@@ -43,10 +41,7 @@ class JWKSAccessTokenVerifier(TokenVerifier):
                 options={"require": ["exp", "iss", "aud", "sub"]},
             )
             raw_scopes = claims.get("scope", claims.get("scp", ""))
-            if isinstance(raw_scopes, list):
-                scopes = [str(item) for item in raw_scopes]
-            else:
-                scopes = str(raw_scopes).split()
+            scopes = [str(item) for item in raw_scopes] if isinstance(raw_scopes, list) else str(raw_scopes).split()
             if self.required_scope not in scopes:
                 return None
             return AccessToken(
@@ -86,8 +81,8 @@ def build_server() -> FastMCP:
         kwargs = {
             "token_verifier": verifier,
             "auth": AuthSettings(
-                issuer_url=AnyHttpUrl(issuer),
-                resource_server_url=AnyHttpUrl(resource_url),
+                issuer_url=issuer,
+                resource_server_url=resource_url,
                 required_scopes=[required_scope],
                 validate_token_resource=False,
             ),
