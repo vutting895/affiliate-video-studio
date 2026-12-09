@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "feat/voom-affiliate-mcp-remote-local"
+      - "feat/meta-instagram-reels-integration"
   pull_request:
     branches:
       - main
