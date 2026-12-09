@@ -107,8 +107,18 @@ def build_server() -> FastMCP:
                 "product_url_validation",
                 "offline_script_drafting",
                 "generation_readiness_check",
+                "instagram_account_type_policy",
+                "instagram_reel_draft_only",
+                "instagram_publish_hard_disabled",
             ],
-            "disabled": ["paid_media_generation", "external_product_fetch", "publishing"],
+            "disabled": [
+                "paid_media_generation",
+                "external_product_fetch",
+                "instagram_oauth",
+                "instagram_upload",
+                "instagram_publishing",
+                "publishing",
+            ],
             "external_calls_made": False,
         }
 
