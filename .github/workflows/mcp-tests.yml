@@ -4,16 +4,22 @@ on:
   push:
     branches:
       - "feat/voom-affiliate-mcp-remote-local"
+      - "feat/meta-instagram-reels-integration"
   pull_request:
     branches:
       - main
+      - "feat/voom-affiliate-mcp-remote-local"
 
 permissions:
   contents: read
 
 jobs:
   unit-tests:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

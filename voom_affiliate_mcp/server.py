@@ -15,6 +15,11 @@ from mcp.server.auth.provider import AccessToken, TokenVerifier
 from mcp.server.auth.settings import AuthSettings
 
 from .security import paid_generation_readiness, validate_product_url
+from .instagram_policy import (
+    instagram_account_preflight as evaluate_instagram_account,
+    instagram_reel_prepare as prepare_instagram_reel_draft,
+    instagram_reel_publish_readiness as check_instagram_publish_readiness,
+)
 
 
 class JWKSAccessTokenVerifier(TokenVerifier):
@@ -102,8 +107,18 @@ def build_server() -> FastMCP:
                 "product_url_validation",
                 "offline_script_drafting",
                 "generation_readiness_check",
+                "instagram_account_type_policy",
+                "instagram_reel_draft_only",
+                "instagram_publish_hard_disabled",
             ],
-            "disabled": ["paid_media_generation", "external_product_fetch", "publishing"],
+            "disabled": [
+                "paid_media_generation",
+                "external_product_fetch",
+                "instagram_oauth",
+                "instagram_upload",
+                "instagram_publishing",
+                "publishing",
+            ],
             "external_calls_made": False,
         }
 
@@ -147,6 +162,21 @@ def build_server() -> FastMCP:
     def affiliate_generation_readiness() -> dict:
         """Check paid-generation configuration without calling Gemini or Fal.ai."""
         return paid_generation_readiness()
+
+    @server.tool()
+    def instagram_account_preflight(account_type: str) -> dict:
+        """Evaluate a user-confirmed Instagram account type offline; no OAuth or Meta request."""
+        return evaluate_instagram_account(account_type)
+
+    @server.tool()
+    def instagram_reel_prepare(title: str, caption: str = "") -> dict:
+        """Prepare a local-only Instagram Reel draft; does not upload or publish."""
+        return prepare_instagram_reel_draft(title, caption)
+
+    @server.tool()
+    def instagram_reel_publish_readiness() -> dict:
+        """Return the hard-disabled publishing state; never performs a write."""
+        return check_instagram_publish_readiness()
 
     return server
 
